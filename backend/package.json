@@ -1,0 +1,6 @@
+{
+  "name": "lindenhof-mock-backend",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test.mjs" }
+}

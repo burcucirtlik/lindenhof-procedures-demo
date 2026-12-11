@@ -1,0 +1,8 @@
+{
+  "verify_tenant": "tool_1501m9jqrzz9fakvt6ky32d226ky",
+  "get_balance": "tool_9501m9jqsdk1fcz9a26naaqpv6a0",
+  "get_ticket_status": "tool_3901m9jqsekwfgsackjh652wjp36",
+  "create_ticket": "tool_5101m9jqsffmev69ysfz6f12bx0s",
+  "book_locksmith": "tool_4201m9jqsgadewd8yh5wwsf8rmzn",
+  "transfer_to_human": "tool_6801m9jqsh59f2dsgkzr62fxxz59"
+}

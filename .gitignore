@@ -1,0 +1,4 @@
+node_modules/
+.vercel/
+# Agent IDs: anyone with a public agent ID can start calls on your credits.
+ids.json

@@ -1,0 +1,162 @@
+{
+  "steps": [
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "llm",
+            "condition": "The caller is asking about another person's tenancy or account (for example a parent, partner, child or neighbour), not their own."
+          },
+          "steps": [
+            {
+              "type": "say",
+              "message": "I'm sorry, I can only discuss a tenancy with the tenant themselves. They can call us directly, or check the tenant portal."
+            },
+            {
+              "type": "system_tool",
+              "system_tool_name": "end_procedure"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ask",
+      "instruction": "Ask for the caller's full name and unit number, one at a time. Skip any detail the caller has already given. Do not call any tool in this step.",
+      "exit_condition": "The caller has given their full name and unit number."
+    },
+    {
+      "type": "ask",
+      "instruction": "Ask the caller for their date of birth. Skip this only if the caller has already said their own date of birth in this call. Do not call any tool in this step.",
+      "exit_condition": "The caller has said their own date of birth (day, month and year) in this call. A date the caller has not said does not count."
+    },
+    {
+      "type": "tool_call",
+      "tool_id": "tool_1501m9jqrzz9fakvt6ky32d226ky",
+      "tool_name": "verify_tenant",
+      "instruction": "Verify the caller with the name, unit and date of birth they gave. Send the date as YYYY-MM-DD.",
+      "schema_overrides": {
+        "request_body.birth_date": {
+          "source": "llm",
+          "prompt": "The date of birth exactly as the caller said it in this call, as YYYY-MM-DD. Never guess or assume a date."
+        }
+      }
+    },
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "llm",
+            "condition": "verify_tenant returned verified: true."
+          },
+          "steps": [
+            {
+              "type": "system_tool",
+              "system_tool_name": "update_state",
+              "updates": [
+                {
+                  "type": "dynamic_variable",
+                  "variable_name": "is_verified",
+                  "expression": {
+                    "type": "boolean_literal",
+                    "value": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "say",
+              "message": "Thank you, you're verified."
+            },
+            {
+              "type": "system_tool",
+              "system_tool_name": "end_procedure"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "type": "tell",
+          "instruction": "Tell the caller the details don't match our records. Never say which detail was wrong."
+        },
+        {
+          "type": "ask",
+          "instruction": "Ask the caller to repeat their full name, unit number and date of birth. Do not call any tool in this step.",
+          "exit_condition": "In their reply to this question, the caller has said all three details again: full name, unit number and date of birth (day, month and year)."
+        },
+        {
+          "type": "tool_call",
+          "tool_id": "tool_1501m9jqrzz9fakvt6ky32d226ky",
+          "tool_name": "verify_tenant",
+          "instruction": "Verify the caller again with the details they just repeated. Send the date as YYYY-MM-DD.",
+          "schema_overrides": {
+            "request_body.birth_date": {
+              "source": "llm",
+              "prompt": "The date of birth exactly as the caller said it in this call, as YYYY-MM-DD. Never guess or assume a date."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "llm",
+            "condition": "The most recent verify_tenant call returned verified: true."
+          },
+          "steps": [
+            {
+              "type": "system_tool",
+              "system_tool_name": "update_state",
+              "updates": [
+                {
+                  "type": "dynamic_variable",
+                  "variable_name": "is_verified",
+                  "expression": {
+                    "type": "boolean_literal",
+                    "value": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "say",
+              "message": "Thank you, you're verified."
+            },
+            {
+              "type": "system_tool",
+              "system_tool_name": "end_procedure"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "type": "say",
+          "message": "I'm sorry, I can't verify you on the phone. I'll transfer you to a colleague."
+        },
+        {
+          "type": "tool_call",
+          "tool_id": "tool_6801m9jqsh59f2dsgkzr62fxxz59",
+          "tool_name": "transfer_to_human",
+          "instruction": "Transfer the caller.",
+          "schema_overrides": {
+            "request_body.reason": {
+              "source": "constant",
+              "constant_value": "identity verification failed twice"
+            }
+          }
+        },
+        {
+          "type": "system_tool",
+          "system_tool_name": "end_procedure"
+        }
+      ]
+    }
+  ]
+}

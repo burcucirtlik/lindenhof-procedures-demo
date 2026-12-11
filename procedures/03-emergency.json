@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "type": "tell",
+      "instruction": "Give the safety instruction for the emergency the caller described, in one or two short sentences. Gas: leave the building now, don't touch light switches, don't use open flames. Water: turn off the main water valve if it is safe, and stay away from electrics. Sparks or fire: keep away and leave the flat."
+    },
+    {
+      "type": "say",
+      "message": "If anyone is in danger, call 112 now. I'm transferring you to a colleague right away."
+    },
+    {
+      "type": "tool_call",
+      "tool_id": "tool_6801m9jqsh59f2dsgkzr62fxxz59",
+      "tool_name": "transfer_to_human",
+      "instruction": "Transfer the caller.",
+      "schema_overrides": {
+        "request_body.reason": {
+          "source": "constant",
+          "constant_value": "emergency"
+        }
+      }
+    },
+    {
+      "type": "system_tool",
+      "system_tool_name": "end_procedure"
+    }
+  ]
+}

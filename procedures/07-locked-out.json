@@ -1,0 +1,149 @@
+{
+  "steps": [
+    {
+      "type": "sub_procedure",
+      "procedure_id": "agtprc_1901m9jqy3rkf27brmbhqj4gmhng"
+    },
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "expression",
+            "expression": {
+              "type": "and_operator",
+              "children": [
+                {
+                  "type": "neq_operator",
+                  "left": {
+                    "type": "dynamic_variable",
+                    "name": "is_verified"
+                  },
+                  "right": {
+                    "type": "boolean_literal",
+                    "value": true
+                  }
+                },
+                {
+                  "type": "neq_operator",
+                  "left": {
+                    "type": "dynamic_variable",
+                    "name": "is_verified"
+                  },
+                  "right": {
+                    "type": "string_literal",
+                    "value": "true"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "type": "system_tool",
+              "system_tool_name": "end_procedure"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "expression",
+            "expression": {
+              "type": "or_operator",
+              "children": [
+                {
+                  "type": "eq_operator",
+                  "left": {
+                    "type": "dynamic_variable",
+                    "name": "is_night"
+                  },
+                  "right": {
+                    "type": "boolean_literal",
+                    "value": true
+                  }
+                },
+                {
+                  "type": "eq_operator",
+                  "left": {
+                    "type": "dynamic_variable",
+                    "name": "is_night"
+                  },
+                  "right": {
+                    "type": "string_literal",
+                    "value": "true"
+                  }
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "type": "ask",
+              "instruction": "Say: \"Because it's after 10 pm, the night rate applies: the locksmith costs 149 euros.\" Then ask whether they agree to the fee. Do not book anything yet. Do not call any tool in this step.",
+              "exit_condition": "The caller has replied, after hearing the 149 euro fee, with a clear yes or no."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "type": "ask",
+          "instruction": "Say: \"The locksmith costs 89 euros.\" Then ask whether they agree to the fee. Do not book anything yet. Do not call any tool in this step.",
+          "exit_condition": "The caller has replied, after hearing the 89 euro fee, with a clear yes or no."
+        }
+      ]
+    },
+    {
+      "type": "branch",
+      "branches": [
+        {
+          "condition": {
+            "type": "llm",
+            "condition": "In their reply to the fee question, the caller explicitly agreed to the fee."
+          },
+          "steps": [
+            {
+              "type": "tool_call",
+              "tool_id": "tool_4201m9jqsgadewd8yh5wwsf8rmzn",
+              "tool_name": "book_locksmith",
+              "instruction": "Book the locksmith for the caller's unit.",
+              "schema_overrides": {
+                "request_body.fee_confirmed": {
+                  "source": "constant",
+                  "constant_value": true
+                },
+                "request_body.time": {
+                  "source": "dynamic_variable",
+                  "dynamic_variable": "call_time"
+                }
+              }
+            },
+            {
+              "type": "say",
+              "message": "Done. The locksmith will be there in about 45 minutes."
+            },
+            {
+              "type": "system_tool",
+              "system_tool_name": "end_procedure"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "type": "say",
+          "message": "No problem, I haven't booked anything. You can call us back any time."
+        },
+        {
+          "type": "system_tool",
+          "system_tool_name": "end_procedure"
+        }
+      ]
+    }
+  ]
+}
